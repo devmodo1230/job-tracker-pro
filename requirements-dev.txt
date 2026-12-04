@@ -1,0 +1,5 @@
+# Dev and test tools (includes everything the app needs)
+-r requirements.txt
+pytest==9.1.1
+httpx==0.29.0
+ruff==0.17.6

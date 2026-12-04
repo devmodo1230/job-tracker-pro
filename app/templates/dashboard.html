@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}This week · Job Tracker Pro{% endblock %}
+{% block content %}
+<h1>This week</h1>
+<p>Nothing tracked yet. Weekly targets and the follow-up queue land here in milestone 3.</p>
+
+<!-- HTMX smoke test: click to call the API without writing any JavaScript. -->
+<button hx-get="/api/health/db" hx-target="#db-status">Check database</button>
+<pre id="db-status"></pre>
+{% endblock %}
