@@ -32,7 +32,8 @@ for the interactive API docs.
 ## Local development (without running the app in Docker)
 
 Run only Postgres in Docker and the app on your machine, which gives faster
-reloads and easier debugging.
+reloads and easier debugging. The Docker Postgres is exposed on port 5433, so it
+doesn't clash with a locally installed Postgres on 5432.
 
 ```bash
 docker compose up -d db
