@@ -1,8 +1,13 @@
 """SQLAlchemy models (database tables), one module per table.
 
-Milestone 2 adds: company.py, application.py, application_event.py
-Milestone 3 adds: contact.py, outreach.py, post.py, weekly_target.py
+Import every model here so Alembic's autogenerate can see it.
 
-Import every model here so Alembic's autogenerate can see it, e.g.:
-    from app.models.company import Company  # noqa: F401
+Milestone 2 adds: application.py, application_event.py
+Milestone 3 adds: contact.py, outreach.py, post.py, weekly_target.py
 """
+
+from app.models.application import Application, ApplicationStatus
+from app.models.application_event import ApplicationEvent
+from app.models.company import Company, RemotePolicy
+
+__all__ = ["Company", "RemotePolicy", "Application", "ApplicationStatus", "ApplicationEvent"]

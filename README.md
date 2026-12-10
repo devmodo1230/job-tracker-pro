@@ -49,10 +49,11 @@ uvicorn app.main:app --reload
 
 | Task | Command |
 | --- | --- |
-| Run tests | `pytest` |
+| Run tests (in Docker) | `docker compose exec app pytest` |
+| Run tests (local venv) | `pytest` |
 | Lint / format | `ruff check .` / `ruff format .` |
-| New migration after changing models | `alembic revision --autogenerate -m "add companies"` |
-| Apply migrations | `alembic upgrade head` |
+| New migration after changing models | `docker compose exec app alembic revision --autogenerate -m "add applications"` |
+| Apply migrations | `docker compose exec app alembic upgrade head` |
 
 ## Project layout
 
@@ -74,7 +75,7 @@ tests/            pytest suite
 ## Roadmap
 
 1. Foundation: project structure, Docker, migrations, CI ✅
-2. Applications API: companies, applications, status history
+2. Applications API: companies ✅, applications ✅, status history
 3. Outreach, posts and weekly targets API, this-week endpoint
 4. UI: dashboard, lists and quick-add forms
 5. Stats, CSV export, demo data, screenshots
