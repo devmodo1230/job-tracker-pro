@@ -1,9 +1,12 @@
 from datetime import datetime
 from enum import StrEnum
+
 from sqlalchemy import DateTime, Enum, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.db import Base
 from app.models.mixins import TimestampMixin
+
 
 class ApplicationStatus(StrEnum):
     SAVED = "saved"
@@ -13,6 +16,7 @@ class ApplicationStatus(StrEnum):
     OFFER = "offer"
     REJECTED = "rejected"
     GHOSTED = "ghosted"
+
 
 class ApplicationEvent(TimestampMixin, Base):
     __tablename__ = "application_events"

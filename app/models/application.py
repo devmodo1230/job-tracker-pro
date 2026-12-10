@@ -26,6 +26,7 @@ class RemotePolicy(StrEnum):
     ONSITE = "onsite"
     UNKNOWN = "unknown"
 
+
 class Application(TimestampMixin, Base):
     __tablename__ = "applications"
 

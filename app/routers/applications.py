@@ -6,22 +6,28 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db import DbSession
 from app.models import Application
+from app.models.application import ApplicationStatus
 from app.schemas.application import (
     ApplicationCreate,
     ApplicationEventRead,
     ApplicationRead,
     ApplicationUpdate,
 )
-from app.models.application import ApplicationStatus
-from app.models.application_event import ApplicationEvent
+from app.services.applications import (
+    StatusUnchangedError,
+    change_status,
+    record_initial_status,
+)
 
 router = APIRouter(prefix="/api/applications", tags=["applications"])
+
 
 def get_application_or_404(db: DbSession, application_id: int):
     application = db.get(Application, application_id)
     if application is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Application not found")
     return application
+
 
 def commit_or_409(db: DbSession):
     try:
@@ -32,22 +38,13 @@ def commit_or_409(db: DbSession):
             status.HTTP_409_CONFLICT, "Application conflicts with an existing record"
         ) from None
 
+
 def check_company_exists(db: DbSession, company_id: int):
     from app.models import Company
+
     if db.get(Company, company_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Company not found")
 
-def update_status(db: DbSession, application_id: int, to_status: ApplicationStatus):
-    application = get_application_or_404(db, application_id)
-    if application.status == to_status:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Application already has this status")
-    application.status = to_status
-    if to_status == ApplicationStatus.APPLIED:
-        application.applied_on = func.now()
-        application.follow_up_on = func.now() + func.make_interval(days=7)
-    commit_or_409(db)
-    db.refresh(application)
-    return application
 
 @router.get("", response_model=list[ApplicationRead])
 def list_applications(
@@ -70,6 +67,7 @@ def create_application(payload: ApplicationCreate, db: DbSession):
     check_company_exists(db, payload.company_id)
     db_application = Application(**payload.model_dump())
     db.add(db_application)
+    record_initial_status(db, db_application)
     commit_or_409(db)
     db.refresh(db_application)
     return db_application
@@ -100,18 +98,19 @@ def delete_application(application_id: int, db: DbSession):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/{application_id}/status", response_model=ApplicationEventRead, status_code=status.HTTP_201_CREATED)
-def update_application_status(application_id: int, application_status: ApplicationStatus, db: DbSession):
+@router.post(
+    "/{application_id}/status",
+    response_model=ApplicationEventRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def update_application_status(
+    application_id: int, application_status: ApplicationStatus, db: DbSession
+):
     application = get_application_or_404(db, application_id)
-    from_status = application.status
-    update_status(db, application_id, application_status)
-    db_application_event = ApplicationEvent(
-        application_id=application_id,
-        from_status=from_status,
-        to_status=application_status,
-        occurred_at=func.now(),
-    )
-    db.add(db_application_event)
+    try:
+        event = change_status(db, application, application_status)
+    except StatusUnchangedError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
     commit_or_409(db)
-    db.refresh(db_application_event)
-    return db_application_event
+    db.refresh(event)
+    return event

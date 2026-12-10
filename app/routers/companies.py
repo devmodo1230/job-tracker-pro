@@ -39,7 +39,7 @@ def list_companies(
     stmt = select(Company).order_by(Company.name).limit(limit).offset(offset)
     if q:
         normalized_name = func.replace(func.replace(Company.name, "'", ""), " ", "")
-        cleaned_q = q.replace("'", "").replace(' ', "")
+        cleaned_q = q.replace("'", "").replace(" ", "")
         stmt = stmt.where(normalized_name.ilike(f"%{cleaned_q}%"))
     return db.scalars(stmt).all()
 

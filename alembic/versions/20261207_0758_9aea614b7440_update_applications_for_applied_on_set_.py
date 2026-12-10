@@ -5,15 +5,16 @@ Revises: 85fcf530590b
 Create Date: 2026-12-07 07:58:59.503918
 
 """
+
 from collections.abc import Sequence
 
 import sqlalchemy as sa
+
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
-revision: str = '9aea614b7440'
-down_revision: str | None = '85fcf530590b'
+revision: str = "9aea614b7440"
+down_revision: str | None = "85fcf530590b"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
